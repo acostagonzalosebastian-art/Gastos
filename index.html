@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos de Gonzalo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: libreta de cuentas personal, directa, en criollo. IDEA: el resumen del mes como un ticket grande.
+   PICTURE: el bloque menta con lo que te queda del mes, enorme. COLOUR/TYPE: blanco y negro + menta; Space Grotesk + Inter.
+   LAYOUT: mitad menta con el número, mitad blanca con los gastos; abajo historia, cuotas y respaldo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f5f5f5,#161616);--mint:light-dark(#b8f5d0,#0f3a24);--mintk:light-dark(#0b0b0b,#b8f5d0);--neg:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:24px;margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;border-radius:10px;cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button.ghost{border-color:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2bb673;outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.login{position:fixed;inset:0;z-index:20;background:var(--mint);color:var(--mintk);display:flex;align-items:center;justify-content:center;padding:24px}
+.login>div{max-width:420px;display:grid;gap:18px}.login h1{font-size:clamp(36px,8vw,52px)}
+.login button{background:var(--mintk);color:var(--mint);border-color:var(--mintk)}
+.imp{border:1.5px dashed var(--line);border-radius:14px;padding:18px;margin:16px max(4vw,16px)}
+</style>
+<div class="login" id="login"><div><h1>Mis gastos</h1><p style="margin:0">Entrá con tu cuenta de Google. Tus datos quedan guardados en tu Firebase y en esta compu, así funciona también sin internet.</p><button id="entrar">Entrar con Google</button><p id="loginMsg" style="margin:0;font-size:14px"></p></div></div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.top h1{font-size:22px}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nav select{width:auto}
+.chip{font-size:13px;padding:6px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.chip.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bb673;margin-right:6px}
+.chip.wait::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a100;margin-right:6px}
+</style>
+<header class="top">
+  <h1>Mis gastos</h1>
+  <div class="nav">
+    <button class="ghost" id="prev" aria-label="Mes anterior">←</button>
+    <select id="mesSel" aria-label="Elegir mes"></select>
+    <button class="ghost" id="next" aria-label="Mes siguiente">→</button>
+    <button id="nuevoMes">Nuevo mes</button>
+    <span class="chip wait" id="sync">Cargando…</span>
+    <button class="ghost" id="salir" hidden>Salir</button>
+  </div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:1px solid var(--line)}
+.ticket{background:var(--mint);color:var(--mintk);padding:clamp(24px,4vw,52px) max(5vw,16px);display:flex;flex-direction:column;gap:18px}
+.ticket .big{font-size:clamp(40px,7vw,76px);font-weight:700}
+.ticket .lbl{font-size:15px;font-weight:600}
+.rows{display:grid;gap:6px;font-size:15px}.rows div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:6px}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px}.tog input{width:22px;min-height:22px;height:22px}
+.list{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap;margin-left:6px}
+.tag.w{background:var(--mint);color:var(--mintk)}
+.det{font-size:13px;color:var(--mute);margin-top:4px}
+.form{display:grid;grid-template-columns:2fr 1.2fr .8fr 1.4fr;gap:8px;margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px}
+.form .wide{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form .wide label{display:flex;gap:6px;align-items:center;font-size:14px}.form .wide label input{width:20px;min-height:20px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<div class="imp" id="impBox" hidden><b>Todavía no hay datos.</b> Si venís del panel de Claude, tocá "Restaurar copia" (abajo de todo) y elegí el archivo .json que bajaste de ahí. O empezá de cero con "Nuevo mes".</div>
+<section class="hero">
+  <div class="ticket">
+    <div><div class="lbl" id="tMes">—</div><div class="lbl">Te queda</div></div>
+    <div class="big num" style="text-align:left" id="tRest">$ 0</div>
+    <div class="rows">
+      <div><span>Ingresos del mes</span><span class="num" id="tIng">—</span></div>
+      <div><span>Lo que sobró del mes anterior</span><span class="num" id="tArr">—</span></div>
+      <div><span>Gastos (incluye ahorro)</span><span class="num" id="tGas">—</span></div>
+      <div><span>De eso, ahorro</span><span class="num" id="tAho">—</span></div>
+      <div id="tUsdRow" hidden><span>Gastos en dólares</span><span class="num" id="tUsd">—</span></div>
+    </div>
+    <label class="tog"><input type="checkbox" id="arr"> Sumar lo que sobró del mes anterior</label>
+    <div>
+      <div class="lhead" style="margin:0 0 8px"><b>Ingresos</b><button class="ghost" id="addIng" style="min-height:36px">+ ingreso</button></div>
+      <div id="ingList" class="rows"></div>
+    </div>
+  </div>
+  <div class="list">
+    <div class="lhead"><h2 style="margin:0">Gastos del mes</h2><span class="mute" style="font-size:14px">Tocá un gasto para editarlo</span></div>
+    <div id="gasEmpty" class="mute" hidden>Todavía no cargaste gastos este mes.</div>
+    <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Fecha</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
+    <form class="form" id="gForm" autocomplete="off">
+      <input id="fDesc" placeholder="Descripción (ej. Nafta)" required list="descs">
+      <input id="fMonto" placeholder="Monto" inputmode="decimal" required>
+      <select id="fMon"><option>ARS</option><option>USD</option></select>
+      <select id="fCat"></select>
+      <input id="fFecha" type="date" aria-label="Fecha">
+      <input id="fNota" placeholder="Nota (opcional)">
+      <div class="wide">
+        <label><input type="checkbox" id="fTrab"> Es del trabajo</label>
+        <span style="flex:1"></span>
+        <button type="button" class="ghost" id="fCancel" hidden>Cancelar</button>
+        <button type="button" class="ghost" id="fDel" hidden>Borrar</button>
+        <button class="pri" id="fOk">Agregar gasto</button>
+      </div>
+    </form>
+    <datalist id="descs"></datalist>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.bar i{display:block;height:14px;background:var(--ink);border-radius:3px}
+.bar.a i{background:#2bb673}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.leg{font-size:13px;display:flex;gap:16px;margin-top:6px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" style="border-bottom:1px solid var(--line)">
+  <div class="wrap two">
+    <div>
+      <div class="lhead"><h2 style="margin:0">¿En qué se fue la plata?</h2>
+        <div class="seg"><button id="cMes" aria-pressed="true">Mes</button><button id="cAno" aria-pressed="false">Año</button></div></div>
+      <div id="cats"></div>
+    </div>
+    <div>
+      <div class="lhead"><h2 style="margin:0">Últimos 12 meses</h2></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Ingresos y gastos de los últimos 12 meses"></svg></div>
+      <div class="leg"><span style="--c:#2bb673">Ingresos</span><span style="--c:var(--ink)">Gastos</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cuota{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cform{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.cform{grid-template-columns:1fr 1fr}.cuota{grid-template-columns:minmax(0,1fr) auto}}
+</style>
+<section class="band" style="border-bottom:1px solid var(--line)">
+  <div class="wrap two">
+    <div>
+      <h2>Cuotas de la tarjeta</h2>
+      <p class="mute" style="margin-top:0">Cargá cada compra en cuotas una vez (y las suscripciones que pagás con la tarjeta, con 0 cuotas). Cada mes, con un botón se arma el gasto "Tarjeta / cuotas" con lo que toca pagar.</p>
+      <div id="cuotas"></div>
+      <form class="cform" id="cForm" autocomplete="off">
+        <input id="cDesc" placeholder="Compra" required>
+        <input id="cVal" placeholder="Valor cuota" inputmode="decimal" required>
+        <input id="cN" placeholder="Cuotas (0 = todos los meses)" inputmode="numeric" required>
+        <input id="cIni" type="month" aria-label="Mes de la primera cuota" required>
+        <button class="pri">Agregar</button>
+      </form>
+      <button style="margin-top:12px" id="cargarCuotas">Cargar cuotas en este mes</button>
+    </div>
+    <div>
+      <h2>Buscar en todo el historial</h2>
+      <input id="q" placeholder="Ej. nafta, regalo, Play…" aria-label="Buscar gastos">
+      <div id="qRes" class="mute" style="margin-top:10px;font-size:14px">Escribí algo para buscar entre todos tus meses.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ytab td,.ytab th{font-size:14px}
+</style>
+<section class="band" style="border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Resumen por mes</h2>
+    <div class="scroll"><table class="ytab" id="ytab"><thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Ahorro</th><th class="num">Te quedó</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<style>
+.bk{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
+.toast button{border-color:var(--bg);color:var(--bg);min-height:34px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Respaldo</h2>
+    <p class="mute" style="margin-top:0;max-width:68ch">Tus datos se guardan en tu Firebase y además quedan copiados en cada compu donde abras la app, así podés seguir cargando sin internet: lo que cargues offline se sube solo cuando volvés a tener conexión. Igual, cada tanto bajate una copia.</p>
+    <div class="bk">
+      <button id="xlsx">Descargar Excel</button>
+      <button class="ghost" id="json">Descargar copia (.json)</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600">Restaurar copia<input type="file" id="imp" accept=".json" hidden></label>
+      <span id="bkMsg" class="mute" style="font-size:14px"></span>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastU">Deshacer</button></div>
+
+<script src="xlsx.full.min.js" defer></script>
+<script src="firebase-config.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
