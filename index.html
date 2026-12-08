@@ -78,12 +78,19 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap;margin-left:6px}
 .tag.w{background:var(--mint);color:var(--mintk)}
 .det{font-size:13px;color:var(--mute);margin-top:4px}
+.gcell{display:flex;gap:10px;align-items:flex-start}
+.tick{flex:none;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid var(--mute);background:transparent;position:relative}
+.tick.on{background:#2bb673;border-color:#2bb673}.tick.on::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+tr.pg td{color:var(--mute)}
+.lnk{color:inherit;font-weight:600;font-size:14px;white-space:nowrap}
 .form{display:grid;grid-template-columns:2fr 1.2fr .8fr 1.4fr;gap:8px;margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px}
 .form .wide{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .form .wide label{display:flex;gap:6px;align-items:center;font-size:14px}.form .wide label input{width:20px;min-height:20px}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){table{font-size:14px}}
 </style>
+<style>.prox{padding:16px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--soft)}.prox h2{font-size:20px;margin:0 0 6px}</style>
+<section class="prox" id="proxBox" hidden><div class="lhead" style="margin:0"><h2>Próximos pagos (7 días)</h2><button class="ghost" id="notifBtn" style="min-height:36px" hidden>Activar avisos en esta compu</button></div><div id="proxList"></div></section>
 <div class="imp" id="impBox" hidden><b>Todavía no hay datos.</b> Si venís del panel de Claude, tocá "Restaurar copia" (abajo de todo) y elegí el archivo .json que bajaste de ahí. O empezá de cero con "Nuevo mes".</div>
 <section class="hero">
   <div class="ticket">
@@ -104,18 +111,21 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
     </div>
   </div>
   <div class="list">
-    <div class="lhead"><h2 style="margin:0">Gastos del mes</h2><span class="mute" style="font-size:14px">Tocá un gasto para editarlo</span></div>
+    <div class="lhead"><h2 style="margin:0">Gastos del mes</h2><button class="ghost" id="completarFijos" style="min-height:36px">Completar con fijos</button></div>
+    <p class="mute" style="font-size:14px;margin:-4px 0 8px">Tocá un gasto para editarlo. El círculo marca si ya está pagado: se tilda solo cuando pasa la fecha.</p>
     <div id="gasEmpty" class="mute" hidden>Todavía no cargaste gastos este mes.</div>
-    <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Fecha</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
+    <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Vence / pagado</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
     <form class="form" id="gForm" autocomplete="off">
       <input id="fDesc" placeholder="Descripción (ej. Nafta)" required list="descs">
-      <input id="fMonto" placeholder="Monto o suma" inputmode="decimal" required>
+      <input id="fMonto" placeholder="Monto o suma (vacío = falta)" inputmode="decimal">
       <select id="fMon"><option>ARS</option><option>USD</option></select>
       <select id="fCat"></select>
-      <input id="fFecha" type="date" aria-label="Fecha">
+      <input id="fFecha" type="date" aria-label="Fecha de pago o vencimiento" title="Fecha de pago o vencimiento">
       <input id="fNota" placeholder="Nota (opcional)">
       <div class="wide">
         <label><input type="checkbox" id="fTrab"> Es del trabajo</label>
+        <label><input type="checkbox" id="fPag"> Ya está pagado</label>
+        <a id="fCal" class="lnk" target="_blank" rel="noopener" hidden>Agregar a Google Calendar</a>
         <span style="flex:1"></span>
         <button type="button" class="ghost" id="fCancel" hidden>Cancelar</button>
         <button type="button" class="ghost" id="fDel" hidden>Borrar</button>
@@ -179,6 +189,24 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
   </div>
 </section>
 
+<section class="band" style="border-bottom:1px solid var(--line)">
+  <div class="wrap two">
+    <div>
+      <h2>Gastos fijos de cada mes</h2>
+      <p class="mute" style="margin-top:0">Cuando tocás "Nuevo mes", estos gastos aparecen solos con el monto vacío. Si les ponés un día, ya vienen con la fecha de vencimiento y te avisa cuando se acerca.</p>
+      <div id="fijosList"></div>
+    </div>
+    <div>
+      <h2>Agregar un fijo</h2>
+      <form class="cform" id="fijoForm" autocomplete="off" style="grid-template-columns:2fr 1.4fr 1fr auto">
+        <input id="fjDesc" placeholder="Nombre (ej. Gimnasio)" required>
+        <select id="fjCat" aria-label="Categoría"></select>
+        <input id="fjDia" placeholder="Día (opcional)" inputmode="numeric">
+        <button class="pri">Agregar</button>
+      </form>
+    </div>
+  </div>
+</section>
 <style>
 .ytab td,.ytab th{font-size:14px}
 </style>
