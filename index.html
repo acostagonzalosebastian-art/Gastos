@@ -98,7 +98,8 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
     </div>
     <label class="tog"><input type="checkbox" id="arr"> Sumar lo que sobró del mes anterior</label>
     <div>
-      <div class="lhead" style="margin:0 0 8px"><b>Ingresos</b><button class="ghost" id="addIng" style="min-height:36px">+ ingreso</button></div>
+      <div class="lhead" style="margin:0 0 8px"><b>Ingresos</b><button class="ghost" id="addIng" style="min-height:36px">+ agregar ingreso</button></div>
+      <datalist id="ingDescs"></datalist>
       <div id="ingList" class="rows"></div>
     </div>
   </div>
@@ -108,7 +109,7 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
     <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Fecha</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
     <form class="form" id="gForm" autocomplete="off">
       <input id="fDesc" placeholder="Descripción (ej. Nafta)" required list="descs">
-      <input id="fMonto" placeholder="Monto" inputmode="decimal" required>
+      <input id="fMonto" placeholder="Monto o suma" inputmode="decimal" required>
       <select id="fMon"><option>ARS</option><option>USD</option></select>
       <select id="fCat"></select>
       <input id="fFecha" type="date" aria-label="Fecha">
