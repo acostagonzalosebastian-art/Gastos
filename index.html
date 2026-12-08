@@ -82,6 +82,9 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--soft)}
 .tick{flex:none;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid var(--mute);background:transparent;position:relative}
 .tick.on{background:#2bb673;border-color:#2bb673}.tick.on::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 tr.pg td{color:var(--mute)}
+.grip{flex:none;width:16px;height:28px;cursor:grab;touch-action:none;border-radius:4px;background:radial-gradient(circle,var(--mute) 1.6px,transparent 2px) 0 2px/8px 8px;opacity:.55}.grip:hover,.grip:focus-visible{opacity:1}
+tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-shadow:inset 0 -3px 0 #2bb673}
+.usd{border-top:1.5px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:12px}.usd .big2{font:700 28px/1.1 'Space Grotesk',Inter,sans-serif}
 .lnk{color:inherit;font-weight:600;font-size:14px;white-space:nowrap}
 .form{display:grid;grid-template-columns:2fr 1.2fr .8fr 1.4fr;gap:8px;margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px}
 .form .wide{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -103,6 +106,7 @@ tr.pg td{color:var(--mute)}
       <div><span>De eso, ahorro</span><span class="num" id="tAho">—</span></div>
       <div id="tUsdRow" hidden><span>Gastos en dólares</span><span class="num" id="tUsd">—</span></div>
     </div>
+    <div class="usd"><div class="lhead" style="margin:0"><b>Tus dólares</b><button class="ghost" id="usdAdj" style="min-height:36px">Ajustar</button></div><div class="big2 num" style="text-align:left" id="usdSaldo">—</div><div id="usdMes" style="font-size:14px"></div></div>
     <label class="tog"><input type="checkbox" id="arr"> Sumar lo que sobró del mes anterior</label>
     <div>
       <div class="lhead" style="margin:0 0 8px"><b>Ingresos</b><button class="ghost" id="addIng" style="min-height:36px">+ agregar ingreso</button></div>
@@ -112,7 +116,7 @@ tr.pg td{color:var(--mute)}
   </div>
   <div class="list">
     <div class="lhead"><h2 style="margin:0">Gastos del mes</h2><button class="ghost" id="completarFijos" style="min-height:36px">Completar con fijos</button></div>
-    <p class="mute" style="font-size:14px;margin:-4px 0 8px">Tocá un gasto para editarlo. El círculo marca si ya está pagado: se tilda solo cuando pasa la fecha.</p>
+    <p class="mute" style="font-size:14px;margin:-4px 0 8px">Tocá un gasto para editarlo. El círculo marca si ya está pagado (se tilda solo cuando pasa la fecha). Para cambiar el orden, arrastrá los puntitos de la izquierda.</p>
     <div id="gasEmpty" class="mute" hidden>Todavía no cargaste gastos este mes.</div>
     <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Vence / pagado</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
     <form class="form" id="gForm" autocomplete="off">
@@ -122,6 +126,7 @@ tr.pg td{color:var(--mute)}
       <select id="fCat"></select>
       <input id="fFecha" type="date" aria-label="Fecha de pago o vencimiento" title="Fecha de pago o vencimiento">
       <input id="fNota" placeholder="Nota (opcional)">
+      <input id="fUsd" placeholder="US$ que compraste (opcional)" inputmode="decimal" hidden>
       <div class="wide">
         <label><input type="checkbox" id="fTrab"> Es del trabajo</label>
         <label><input type="checkbox" id="fPag"> Ya está pagado</label>
@@ -163,6 +168,7 @@ tr.pg td{color:var(--mute)}
 
 <style>
 .cuota{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fjf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:10px 0}
 .cform{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-top:12px}
 @media(max-width:600px){.cform{grid-template-columns:1fr 1fr}.cuota{grid-template-columns:minmax(0,1fr) auto}}
 </style>
@@ -198,13 +204,33 @@ tr.pg td{color:var(--mute)}
     </div>
     <div>
       <h2>Agregar un fijo</h2>
-      <form class="cform" id="fijoForm" autocomplete="off" style="grid-template-columns:2fr 1.4fr 1fr auto">
+      <form class="cform fjf" id="fijoForm" autocomplete="off">
         <input id="fjDesc" placeholder="Nombre (ej. Gimnasio)" required>
         <select id="fjCat" aria-label="Categoría"></select>
-        <input id="fjDia" placeholder="Día (opcional)" inputmode="numeric">
+        <select id="fjMon" aria-label="Moneda"><option>ARS</option><option>USD</option></select>
+        <input id="fjMonto" placeholder="Monto fijo (opcional)" inputmode="decimal">
+        <input id="fjDia" placeholder="Día que vence (opcional)" inputmode="numeric">
+        <label class="mute" style="font-size:13px;display:grid;gap:2px">Desde qué mes (opcional)<input id="fjDesde" type="month"></label>
         <button class="pri">Agregar</button>
       </form>
+      <p class="mute" style="font-size:14px">Si le ponés un monto fijo (por ejemplo una suscripción que siempre cuesta lo mismo), aparece ya cargado. Con "desde qué mes" empieza a aparecer recién a partir de ese mes.</p>
     </div>
+  </div>
+</section>
+<section class="band" style="border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="lhead"><h2 style="margin:0">Gastos del trabajo</h2><span class="mute" id="tTot" style="font-size:15px"></span></div>
+    <p class="mute" style="margin-top:0">Todos los gastos que marcaste "Es del trabajo", para rendirlos. Elegí el período, descargalo en Excel y tildá los que ya rendiste.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <label class="mute" style="font-size:14px">Desde <select id="tDesde" style="width:auto"></select></label>
+      <label class="mute" style="font-size:14px">Hasta <select id="tHasta" style="width:auto"></select></label>
+      <label class="tog" style="font-size:14px"><input type="checkbox" id="tSolo"> Solo los que faltan rendir</label>
+      <span style="flex:1"></span>
+      <button class="ghost" id="tTodos">Marcar todos como rendidos</button>
+      <button id="tXlsx">Descargar Excel para rendir</button>
+    </div>
+    <p class="mute" id="tVacio">No hay gastos del trabajo en ese período.</p>
+    <div class="scroll"><table class="stack" id="tTab"><thead><tr><th>Fecha</th><th>Gasto</th><th class="num">Monto</th><th>Rendido</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 <style>
