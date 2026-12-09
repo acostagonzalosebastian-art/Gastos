@@ -1,6 +1,6 @@
 // Guarda la app en la compu para que abra sin internet.
 // Siempre intenta traer la versión más nueva; si no hay internet, usa la guardada.
-const V = 'gastos-v6';
+const V = 'gastos-v8';
 const SHELL = ['./', 'index.html', 'app.js', 'firebase-config.js', 'xlsx.full.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {})))).then(() => self.skipWaiting()));
