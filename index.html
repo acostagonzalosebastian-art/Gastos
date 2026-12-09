@@ -92,8 +92,8 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
 @media(max-width:820px){.hero{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){table{font-size:14px}}
 </style>
-<style>.prox{padding:16px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--soft)}.prox h2{font-size:20px;margin:0 0 6px}</style>
-<section class="prox" id="proxBox" hidden><div class="lhead" style="margin:0"><h2>Próximos pagos (7 días)</h2><button class="ghost" id="notifBtn" style="min-height:36px" hidden>Activar avisos en esta compu</button></div><div id="proxList"></div></section>
+<style>.prox{padding:12px max(5vw,16px)}.prox>div{max-width:560px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.prox h2{font-size:16px;margin:0}.prox .cuota{padding:6px 0;font-size:14px;gap:8px}.prox .cuota:last-child{border-bottom:0}.prox .cuota button{min-height:32px!important;padding:0 10px;font-size:13px}.prox .lnk{font-size:13px}</style>
+<section class="prox" id="proxBox" hidden><div><div class="lhead" style="margin:0 0 2px"><h2>Próximos pagos (7 días)</h2><button class="ghost" id="notifBtn" style="min-height:32px;font-size:13px;padding:0 10px" hidden>Activar avisos</button></div><div id="proxList"></div></div></section>
 <div class="imp" id="impBox" hidden><b>Todavía no hay datos.</b> Si venís del panel de Claude, tocá "Restaurar copia" (abajo de todo) y elegí el archivo .json que bajaste de ahí. O empezá de cero con "Nuevo mes".</div>
 <section class="hero">
   <div class="ticket">
@@ -263,7 +263,7 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
 <div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastU">Deshacer</button></div>
 
 <script src="xlsx.full.min.js" defer></script>
-<script src="firebase-config.js?v=5"></script>
-<script src="app.js?v=5" defer></script>
+<script src="firebase-config.js?v=6"></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>
