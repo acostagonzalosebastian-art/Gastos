@@ -106,16 +106,19 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
 <div class="imp" id="impBox" hidden><b>Todavía no hay datos.</b> Si venís del panel de Claude, tocá "Restaurar copia" (abajo de todo) y elegí el archivo .json que bajaste de ahí. O empezá de cero con "Nuevo mes".</div>
 <section class="hero">
   <div class="ticket">
-    <div><div class="lbl" id="tMes">—</div><div class="lbl">Te queda</div></div>
+    <div><div class="lbl" id="tMes">—</div><div class="lbl" id="tRestLbl">Te queda</div></div>
     <div class="big num" style="text-align:left" id="tRest">$ 0</div>
     <div class="rows">
       <div><span>Ingresos del mes</span><span class="num" id="tIng">—</span></div>
       <div><span>Lo que sobró del mes anterior</span><span class="num" id="tArr">—</span></div>
-      <div><span>Gastos (incluye ahorro)</span><span class="num" id="tGas">—</span></div>
+      <div><span id="tGasLbl">Gastos (incluye ahorro)</span><span class="num" id="tGas">—</span></div>
+      <div id="tPendRow" hidden><span>Falta pagar (todavía no venció)</span><span class="num" id="tPend">—</span></div>
+      <div id="tFinRow" hidden><span><b>Cuando pagues todo te va a quedar</b></span><b class="num" id="tFin">—</b></div>
       <div><span>De eso, ahorro</span><span class="num" id="tAho">—</span></div>
       <div id="tUsdRow" hidden><span>Gastos en dólares</span><span class="num" id="tUsd">—</span></div>
     </div>
     <div class="usd"><div class="lhead" style="margin:0"><b>Tus dólares</b><button class="ghost" id="usdAdj" style="min-height:36px">Ajustar</button></div><div class="big2 num" style="text-align:left" id="usdSaldo">—</div><div id="usdMes" style="font-size:14px"></div></div>
+    <label class="tog"><input type="checkbox" id="solo"> No descontar lo que todavía no pagué</label>
     <label class="tog"><input type="checkbox" id="arr"> Sumar lo que sobró del mes anterior</label>
     <div>
       <div class="lhead" style="margin:0 0 8px"><b>Ingresos</b><button class="ghost" id="addIng" style="min-height:36px">+ agregar ingreso</button></div>
@@ -125,7 +128,8 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
   </div>
   <div class="list">
     <div class="lhead"><h2 style="margin:0">Gastos del mes</h2><button class="ghost" id="completarFijos" style="min-height:36px">Completar con fijos</button></div>
-    <p class="mute" style="font-size:14px;margin:-4px 0 8px">Tocá un gasto para editarlo. El círculo marca si ya está pagado (se tilda solo cuando pasa la fecha). Para cambiar el orden, arrastrá los puntitos de la izquierda.</p>
+    <p id="ultMod" style="font-size:14px;margin:-4px 0 6px;font-weight:600"></p>
+    <p class="mute" style="font-size:14px;margin:0 0 8px">Tocá un gasto para editarlo. El círculo marca si ya está pagado (se tilda solo cuando pasa la fecha). Para cambiar el orden, arrastrá los puntitos de la izquierda.</p>
     <div id="gasEmpty" class="mute" hidden>Todavía no cargaste gastos este mes.</div>
     <table class="stack" id="gasTab"><thead><tr><th>Gasto</th><th>Categoría</th><th>Vence</th><th class="num">Monto</th></tr></thead><tbody></tbody></table>
     <form class="form" id="gForm" autocomplete="off">
@@ -140,6 +144,7 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
         <label><input type="checkbox" id="fTrab"> Es del trabajo</label>
         <label><input type="checkbox" id="fPag"> Ya está pagado</label>
         <a id="fCal" class="lnk" target="_blank" rel="noopener" hidden>Agregar a Google Calendar</a>
+        <span id="fMod" class="mute" style="font-size:13px;flex-basis:100%" hidden></span>
         <span style="flex:1"></span>
         <button type="button" class="ghost" id="fCancel" hidden>Cancelar</button>
         <button type="button" class="ghost" id="fDel" hidden>Borrar</button>
@@ -272,7 +277,7 @@ tr.dragging{opacity:.45}tr.db td{box-shadow:inset 0 3px 0 #2bb673}tr.da td{box-s
 <div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastU">Deshacer</button></div>
 
 <script src="xlsx.full.min.js" defer></script>
-<script src="firebase-config.js?v=8"></script>
-<script src="app.js?v=8" defer></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="app.js?v=9" defer></script>
 </body>
 </html>
